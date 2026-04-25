@@ -1,0 +1,288 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hostel Management System</title><style>
+body {
+    font-family: Arial;
+    margin: 0;
+    background: #f4f6f9;
+}
+
+header {
+    background: #2c3e50;
+    color: white;
+    padding: 15px;
+    text-align: center;
+}
+
+nav {
+    display: flex;
+    background: #34495e;
+}
+
+nav button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    color: white;
+    cursor: pointer;
+    background: #34495e;
+}
+
+nav button:hover {
+    background: #4b0303;
+}
+
+.section {
+    display: none;
+    padding: 20px;
+}
+
+.active {
+    display: block;
+}
+
+/* Different colors for sections */
+#dashboard { background: #ecf0f1; }
+#students { background: #e8f8f5; }
+#rooms { background: #fef9e7; }
+#fees { background: #f5eef8; }
+#complaints { background: #fdecea; }
+
+/* Cards */
+.card {
+    background: white;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+}
+
+/* Inputs */
+input, select, textarea {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+}
+
+/* Buttons */
+.btn {
+    padding: 10px;
+    border: none;
+    color: white;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+.green { background: #27ae60; }
+.blue { background: #2980b9; }
+.red { background:red }
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 8px;
+}
+
+th {
+    background: #2c3e50;
+    color: white;
+}
+</style></head><body><header>
+<h1>🏨 Hostel Management System</h1>
+</header><nav>
+<button onclick="showSection('dashboard')">Dashboard</button>
+<button onclick="showSection('students')">Students</button>
+<button onclick="showSection('rooms')">Rooms</button>
+<button onclick="showSection('fees')">Fees</button>
+<button onclick="showSection('complaints')">Complaints</button>
+</nav><!-- DASHBOARD --><div id="dashboard" class="section active">
+<div class="card">
+<h2>Admin Dashboard</h2>
+<p>Total Students: <span id="totalStudents">0</span></p>
+<p>Total Rooms Allocated: <span id="totalRooms">0</span></p>
+<p>Total Complaints: <span id="totalComplaints">0</span></p>
+</div>
+</div><!-- STUDENT REGISTRATION --><div id="students" class="section">
+<div class="card">
+<h2>Register Student</h2>
+<input id="name" placeholder="Name">
+<input id="age" type="number" placeholder="Age">
+<input id="course" placeholder="Course">
+<button class="btn green" onclick="addStudent()">Register</button>
+</div><div class="card">
+<h3>Student List</h3>
+<table>
+<thead>
+<tr><th>Name</th><th>Age</th><th>Course</th></tr>
+</thead>
+<tbody id="studentTable"></tbody>
+</table>
+</div>
+</div><!-- ROOM ALLOCATION --><div id="rooms" class="section">
+<div class="card">
+<h2>Allocate Room</h2>
+<input id="studentNameRoom" placeholder="Student Name">
+<input id="roomNumber" placeholder="Room Number">
+<button class="btn blue" onclick="allocateRoom()">Allocate</button>
+</div><div class="card">
+<h3>Room List</h3>
+<table>
+<thead>
+<tr><th>Student</th><th>Room</th></tr>
+</thead>
+<tbody id="roomTable"></tbody>
+</table>
+</div>
+</div><!-- FEES --><div id="fees" class="section">
+<div class="card">
+<h2>Fee Payment</h2>
+<input id="studentFee" placeholder="Student Name">
+<input id="amount" type="number" placeholder="Amount">
+<button class="btn green" onclick="payFee()">Pay</button>
+</div><div class="card">
+<h3>Fee Records</h3>
+<table>
+<thead>
+<tr><th>Student</th><th>Amount</th></tr>
+</thead>
+<tbody id="feeTable"></tbody>
+</table>
+</div>
+</div><!-- COMPLAINTS --><div id="complaints" class="section">
+<div class="card">
+<h2>Submit Complaint</h2>
+<input id="complaintName" placeholder="Student Name">
+<textarea id="complaintText" placeholder="Complaint"></textarea>
+<button class="btn red" onclick="addComplaint()">Submit</button>
+</div><div class="card">
+<h3>Complaint List</h3>
+<ul id="complaintList"></ul>
+</div>
+</div><script>
+// Data storage
+let students = [];
+let rooms = [];
+let fees = [];
+let complaints = [];
+
+// Navigation
+function showSection(id) {
+    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+// Add Student
+function addStudent() {
+    let name = document.getElementById('name').value;
+    let age = document.getElementById('age').value;
+    let course = document.getElementById('course').value;
+
+    if(!name || !age || !course) return alert("Fill all fields");
+
+    students.push({name, age, course});
+    updateStudents();
+    updateDashboard();
+}
+
+// Update Student Table
+function updateStudents() {
+    let table = document.getElementById('studentTable');
+    table.innerHTML = "";
+
+    students.forEach(s => {
+        let row = `<tr>
+            <td>${s.name}</td>
+            <td>${s.age}</td>
+            <td>${s.course}</td>
+        </tr>`;
+        table.innerHTML += row;
+    });
+}
+
+// Allocate Room
+function allocateRoom() {
+    let student = document.getElementById('studentNameRoom').value;
+    let room = document.getElementById('roomNumber').value;
+
+    if(!student || !room) return alert("Fill all fields");
+
+    rooms.push({student, room});
+    updateRooms();
+    updateDashboard();
+}
+
+// Update Rooms
+function updateRooms() {
+    let table = document.getElementById('roomTable');
+    table.innerHTML = "";
+
+    rooms.forEach(r => {
+        let row = `<tr>
+            <td>${r.student}</td>
+            <td>${r.room}</td>
+        </tr>`;
+        table.innerHTML += row;
+    });
+}
+
+// Fee Payment
+function payFee() {
+    let student = document.getElementById('studentFee').value;
+    let amount = document.getElementById('amount').value;
+
+    if(!student || !amount) return alert("Fill all fields");
+
+    fees.push({student, amount});
+    updateFees();
+}
+
+// Update Fees
+function updateFees() {
+    let table = document.getElementById('feeTable');
+    table.innerHTML = "";
+
+    fees.forEach(f => {
+        let row = `<tr>
+            <td>${f.student}</td>
+            <td>${f.amount}</td>
+        </tr>`;
+        table.innerHTML += row;
+    });
+}
+
+// Complaints
+function addComplaint() {
+    let name = document.getElementById('complaintName').value;
+    let text = document.getElementById('complaintText').value;
+
+    if(!name || !text) return alert("Fill all Fields !");
+
+    complaints.push({name, text});
+    updateComplaints();
+    updateDashboard();
+}
+
+// Update Complaints
+function updateComplaints() {
+    let list = document.getElementById('complaintList');
+    list.innerHTML = "";
+
+    complaints.forEach(c => {
+        let item = `<li><b>${c.name}:</b> ${c.text}</li>`;
+        list.innerHTML += item;
+    });
+}
+
+// Dashboard update
+function updateDashboard() {
+    document.getElementById('totalStudents').innerText = students.length;
+    document.getElementById('totalRooms').innerText = rooms.length;
+    document.getElementById('totalComplaints').innerText = complaints.length;
+}
+</script></body>
+</html>
